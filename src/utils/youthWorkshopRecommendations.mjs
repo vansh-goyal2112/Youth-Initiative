@@ -3,7 +3,7 @@ import { matchesStudentGrade } from "./workshopGrades.mjs";
 import { normalizeWorkshopTags } from "./workshopCatalogueFields.mjs";
 import { isRegistrationClosed } from "./workshopAvailability.mjs";
 
-export function recommendYouthWorkshops({workshops=[],registrations=[],student={},limit=3,includeUpcoming=false}) {
+export function recommendYouthWorkshops({workshops=[],registrations=[],student={},limit=6,includeUpcoming=false}) {
   student = student || {};
   const joined=new Set(registrations.filter(r=>r.status!=="cancelled" && !(includeUpcoming && r.status==="upcoming")).map(r=>r.workshopId));
   const history=registrations.filter(r=>r.status==="completed").map(r=>r.workshopSnapshot||r.workshop).filter(Boolean);
@@ -33,7 +33,7 @@ export function recommendYouthWorkshops({workshops=[],registrations=[],student={
     if (modeMatch && mode === "online") reasons.push("Offers online learning.");
     if(upcoming)reasons.push("Starting soon");
     return {...w,matchedInterests:matched,recommendationScore:score,recommendationReasons:reasons.slice(0, 3)};
-  }).sort((a,b)=>b.recommendationScore-a.recommendationScore||String(a.title).localeCompare(String(b.title)));
+  }).sort((a,b)=>Number(b.matchedInterests.length > 0)-Number(a.matchedInterests.length > 0)||b.recommendationScore-a.recommendationScore||String(a.title).localeCompare(String(b.title)));
   const selected = [];
   const covered = new Set();
   for (const candidate of ranked) {

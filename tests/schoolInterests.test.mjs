@@ -78,3 +78,18 @@ test("saved school interests surface across experience cards and outrank history
   assert.deepEqual(new Set(pathways.map(item => item.program.title)),
     new Set(["Hotel Management", "Accounting", "Medical Sonography"]));
 });
+
+test("shows six eligible interest matches ahead of unrelated recommendations", () => {
+  const student = { schoolGrade: "11", interests: ["Health", "Technology"] };
+  const workshops = [
+    ...Array.from({ length: 6 }, (_, i) => ({
+      id: `coding-${i}`, title: `Coding experience ${i}`, status: "active", minGrade: 6, maxGrade: 12,
+    })),
+    { id: "medical", title: "Medical Simulation", status: "active", minGrade: 6, maxGrade: 12 },
+    { id: "unrelated", title: "Open House", status: "active", minGrade: 6, maxGrade: 12 },
+  ];
+  const results = recommendYouthWorkshops({ student, workshops });
+  assert.equal(results.length, 6);
+  assert.ok(results.some(item => item.id === "medical"));
+  assert.ok(results.every(item => item.matchedInterests.length > 0));
+});
