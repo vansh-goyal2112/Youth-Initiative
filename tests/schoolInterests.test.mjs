@@ -52,3 +52,29 @@ test("changing a school tag updates both experience recommendation paths", () =>
     assert.equal(api.some(item => item.reasons.some(reason => reason.includes("tourism"))), matches);
   }
 });
+
+test("saved school interests surface across experience cards and outrank history-only pathways", () => {
+  const student = {
+    schoolGrade: "8",
+    interests: ["Hospitality", "Business", "Health", "Manufacturing", "Construction"],
+  };
+  const workshops = ["Healthcare Career Essentials", "Medical Terminology", "Pharmacy Assistant",
+    "Hotel management", "Carpentry basics"].map((title, index) => ({
+    id: String(index), title, status: "active", minGrade: 6, maxGrade: 12,
+  }));
+  const experiences = recommendYouthWorkshops({ student, workshops });
+  assert.deepEqual(new Set(experiences.flatMap(item => item.matchedInterests)),
+    new Set(["health", "hospitality", "construction"]));
+  assert.ok(experiences.every(item => item.recommendationReasons.length > 0));
+
+  const programs = ["Software Development", "Cyber Security", "Integrated Artificial Intelligence",
+    "Hotel Management", "Accounting", "Medical Sonography"].map((title, index) =>
+    normalizeSaitProgram({ title, description: title, informationUrl: `https://www.sait.ca/programs-and-courses/test-${index}` }));
+  const completedWorkshops = [
+    { id: "coding", title: "Coding" },
+    { id: "ai", title: "AI and Machine Learning" },
+  ];
+  const pathways = recommendSaitPrograms({ student, completedWorkshops, programs }, { limit: 3 });
+  assert.deepEqual(new Set(pathways.map(item => item.program.title)),
+    new Set(["Hotel Management", "Accounting", "Medical Sonography"]));
+});

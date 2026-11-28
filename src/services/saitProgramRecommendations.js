@@ -227,6 +227,7 @@ function getRecommendationReasons(
   return {
     score: Math.min(100, Math.round(score)),
     directInterestCount: subjectMatches.length,
+    hasInterestMatch: categoryInterestMatch || subjectMatches.length > 0,
     reasons,
     matchedWorkshopIds: [...matchedWorkshopIds],
   };
@@ -291,7 +292,7 @@ export function recommendSaitPrograms(
         (!getWorkshopGradeBounds(program) || matchesStudentGrade(program, student.schoolGrade));
     })
     .map((program) => {
-      const { score, directInterestCount, reasons, matchedWorkshopIds } = getRecommendationReasons(
+      const { score, directInterestCount, hasInterestMatch, reasons, matchedWorkshopIds } = getRecommendationReasons(
         program,
         student,
         interests,
@@ -308,6 +309,7 @@ export function recommendSaitPrograms(
         score,
         matchLabel: directInterestCount > 0 || matchedWorkshopIds.length > 0 ? "Strong match" : "Good match",
         directInterestCount,
+        hasInterestMatch,
         reasons,
         matchedWorkshopIds,
       };
@@ -316,10 +318,11 @@ export function recommendSaitPrograms(
     .sort(
       (first, second) =>
         // Direct subject matches take priority over category, history and delivery preferences.
+        Number(second.hasInterestMatch) - Number(first.hasInterestMatch) ||
         second.directInterestCount - first.directInterestCount ||
         second.score - first.score ||
         first.program.title.localeCompare(second.program.title)
     )
     .slice(0, limit)
-    .map(({ directInterestCount: _directInterestCount, ...recommendation }) => recommendation);
+    .map(({ directInterestCount: _directInterestCount, hasInterestMatch: _hasInterestMatch, ...recommendation }) => recommendation);
 }

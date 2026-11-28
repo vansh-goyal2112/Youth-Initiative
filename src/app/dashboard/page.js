@@ -198,7 +198,7 @@ export default function DashboardPage() {
         void (async () => {
           try {
             const pathwayResponse = await studentFetch(
-              "/api/pathways/recommendations"
+              "/api/pathways/recommendations", { cache: "no-store" }
             );
             if (pathwayResponse.ok) {
               const pathwayResult = await pathwayResponse.json();
@@ -820,8 +820,7 @@ function RecommendedWorkshop({
       <div className="dashboard-recommendation-image">
         <WorkshopArtwork workshop={workshop} sizes="(max-width: 700px) 100vw, 350px" />
 
-        {workshop.recommendationScore >
-          0 && (
+        {workshop.matchedInterests?.length > 0 && (
           <span>
             <Sparkles
               size={12}
@@ -843,6 +842,11 @@ function RecommendedWorkshop({
           {workshop.title}
         </h3>
 
+        {workshop.recommendationReasons?.length > 0 && (
+          <ul className="my-2 list-disc space-y-1 pl-4 text-sm">
+            {workshop.recommendationReasons.map(reason => <li key={reason}>{reason}</li>)}
+          </ul>
+        )}
         <div>
           <span>
             Explore Experience

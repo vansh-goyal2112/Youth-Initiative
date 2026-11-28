@@ -45,7 +45,7 @@ export default function AdminSecurityPage() {
       <section className="admin-security-card">
         <div className="admin-team-panel-heading"><span className="admin-panel-icon"><Smartphone size={23}/></span>
           <div><h2>Authenticator verification</h2><p>Time-based one-time password (TOTP)</p></div></div>
-        <div className="admin-security-notice"><ShieldAlert size={19}/><p>Application-level authenticator verification protects your admin account without a Firebase paid upgrade.</p></div>
+        <div className="admin-security-notice"><ShieldAlert size={19}/><p>Application-level authenticator verification protects your admin account.</p></div>
         {error && <div className="admin-auth-alert error" role="alert"><ShieldCheck size={19}/><span>{error}</span></div>}
         {message && <div className="admin-auth-alert success" role="status"><CheckCircle2 size={19}/><span>{message}</span></div>}
         {enabled && <p role="status" className="admin-auth-alert success">Authenticator is active for your administrator account.</p>}

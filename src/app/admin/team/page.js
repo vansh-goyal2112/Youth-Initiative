@@ -15,7 +15,7 @@ const RIGHTS = [
   ["badges.manage", "Manage student badges"], ["xp.adjust", "Adjust erroneous XP"],
   ["xp.redeem", "Redeem XP for event swag"],
 ];
-const labelRole = role => String(role || "unassigned").replaceAll("_", " ");
+const labelRole = role => role === "workshop_coordinator" ? "Experience coordinator" : String(role || "unassigned").replaceAll("_", " ");
 
 export default function AdminTeamPage() {
   const [admins, setAdmins] = useState([]);

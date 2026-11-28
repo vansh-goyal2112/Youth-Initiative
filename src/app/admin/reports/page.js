@@ -9,9 +9,15 @@ function formatValue(value) {
   if (value === null || value === undefined || value === "") return "—";
   if (Array.isArray(value)) return value.length ? value.map(item => typeof item === "object" ? JSON.stringify(item) : String(item)).join(", ") : "—";
   if (typeof value === "object") return JSON.stringify(value);
+  if (typeof value === "string") {
+    if (/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(value)) return formatBirthDate(value);
+    if (/^[a-z]+(?:_[a-z]+)+$/.test(value)) return value.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase());
+  }
   return String(value);
 }
-function labelFor(key) { return key.replace(/([A-Z])/g, " $1").replace(/[_-]/g, " ").trim(); }
+function labelFor(key) {
+  const labels = { totalXp: "Lifetime XP", currentXp: "XP available to spend", completedWorkshops: "Completed experiences" };
+  return labels[key] || key.replace(/([A-Z])/g, " $1").replace(/[_-]/g, " ").trim(); }
 
 const birthDateFormatter = new Intl.DateTimeFormat("en-CA", {
   dateStyle: "medium", timeZone: "UTC",
@@ -33,7 +39,10 @@ export default function AdminReportsPage() {
   const [error, setError] = useState("");
   useEffect(() => {
     const value = new URLSearchParams(window.location.search).get("youthId");
-    if (value && value.length <= 80) queueMicrotask(() => setSearch(value));
+    if (value && value.length <= 80) queueMicrotask(() => {
+      setSearch(value);
+      void loadReport(value);
+    });
   }, []);
 
   async function findStudents(event) {
@@ -176,13 +185,13 @@ export default function AdminReportsPage() {
               Self-reported
             </span>
           )}
-          <p>{r.status || "Unknown"} · Attendance: {r.attendanceStatus || "Not recorded"}</p>
+          <p>{r.status || "Unknown"} · Attendance: {r.attendanceStatus ? formatValue(r.attendanceStatus) : "Not recorded"}</p>
         </div><CheckCircle2 size={18} className="text-slate-300"/></div>) : <p className="admin-report-none">No experience registrations recorded yet.</p>}</div>
       </section>
 
       <div className="admin-reports-two-columns">
         <section className="admin-report-section"><div className="admin-report-section-heading"><span><Award size={19}/></span><div><h3>Achievements <small>({badges.length})</small></h3><p>Student badges</p></div></div><div className="admin-report-list">{badges.length ? badges.map((badge,i)=><div className="admin-report-list-item" key={i}><span className="admin-report-list-icon gold"><Award size={18}/></span><strong>{badge.badgeName || badge.badgeId || "Badge"}</strong></div>) : <p className="admin-report-none">No badges earned yet.</p>}</div></section>
-        <section className="admin-report-section"><div className="admin-report-section-heading"><span><Activity size={19}/></span><div><h3>XP history <small>({xpHistory.length})</small></h3><p>Recorded progress events</p></div></div><div className="admin-report-list">{xpHistory.length ? xpHistory.map((xp,i) => <div className="admin-report-list-item" key={i}><span className="admin-report-list-icon"><Activity size={17}/></span><div><strong>{xp.status || "Recorded"}</strong><p>{xp.completedAt || xp.createdAt || "Date unavailable"}</p></div><strong className="admin-report-xp">+{xp.amount ?? "—"} XP</strong></div>) : <p className="admin-report-none">No XP history recorded yet.</p>}</div></section>
+        <section className="admin-report-section"><div className="admin-report-section-heading"><span><Activity size={19}/></span><div><h3>XP history <small>({xpHistory.length})</small></h3><p>Recorded progress events</p></div></div><div className="admin-report-list">{xpHistory.length ? xpHistory.map((xp,i) => <div className="admin-report-list-item" key={i}><span className="admin-report-list-icon"><Activity size={17}/></span><div><strong>{xp.status || "Recorded"}</strong><p>{formatBirthDate(xp.completedAt || xp.createdAt)}</p></div><strong className="admin-report-xp">+{xp.amount ?? "—"} XP</strong></div>) : <p className="admin-report-none">No XP history recorded yet.</p>}</div></section>
       </div>
       <div className="admin-report-confidential"><ShieldCheck size={16}/> Confidential student information · Generated {new Date(report.generatedAt).toLocaleString()}</div>
     </section>}

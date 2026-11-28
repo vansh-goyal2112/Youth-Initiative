@@ -437,6 +437,7 @@ export async function GET(
           level: student.level || 1,
           badgeCount: student.badgeCount || 0,
           badges: Array.isArray(student.badges) ? student.badges : [],
+          suppressedBadgeIds: Array.isArray(student.suppressedBadgeIds) ? student.suppressedBadgeIds : [],
           completedWorkshopCount: student.completedWorkshopCount || 0,
           accountStatus: student.accountStatus,
           createdAt: student.createdAt,

@@ -117,6 +117,7 @@ export default function AdminWorkshopsPage() {
   const [showForm, setShowForm] =
     useState(false);
 
+  const [createArtwork, setCreateArtwork] = useState(null);
   const [editingWorkshop, setEditingWorkshop] =
     useState(null);
   const [duplicatingWorkshop, setDuplicatingWorkshop] = useState(false);
@@ -248,6 +249,7 @@ export default function AdminWorkshopsPage() {
 
   function openCreateForm() {
     setDuplicatingWorkshop(false);
+    setCreateArtwork(null);
     setEditingWorkshop(null);
     setFormData(emptyWorkshop);
     setShowForm(true);
@@ -305,6 +307,7 @@ export default function AdminWorkshopsPage() {
   // A new workshop must have its own ID, sessions and student history.
   // Copy details into the normal create form, but do not copy stale dates or registrations.
   function openDuplicateForm(workshop) {
+    setCreateArtwork(null);
     setEditingWorkshop(null);
     setDuplicatingWorkshop(true);
     setFormData({
@@ -338,6 +341,11 @@ export default function AdminWorkshopsPage() {
       setMessage("");
       setErrorMessage("");
 
+      if (createArtwork && (createArtwork.size <= 0 || createArtwork.size > 5 * 1024 * 1024 ||
+          !["image/png", "image/jpeg", "image/webp"].includes(createArtwork.type))) {
+        throw new Error("Select a PNG, JPG or WebP image up to 5 MB.");
+      }
+
       const response = await adminFetch(
         "/api/admin/workshops",
         {
@@ -369,6 +377,24 @@ export default function AdminWorkshopsPage() {
         );
       }
 
+      if (createArtwork && !editingWorkshop) {
+        const upload = new FormData();
+        upload.set("kind", "workshop");
+        upload.set("recordId", responseData.workshopId);
+        upload.set("file", createArtwork);
+        try {
+          const uploaded = await adminFetch("/api/admin/media/upload", { method: "POST", body: upload });
+          const result = await uploaded.json();
+          if (!uploaded.ok || !result.success) throw new Error(result.message || "Artwork upload failed.");
+        } catch (error) {
+          setEditingWorkshop({ id: responseData.workshopId });
+          setCreateArtwork(null);
+          await loadWorkshops();
+          setErrorMessage(`Experience saved. ${error.message} Select an image in the editor to retry.`);
+          return;
+        }
+      }
+      setCreateArtwork(null);
       setMessage(responseData.message);
       setShowForm(false);
 
@@ -1081,6 +1107,14 @@ export default function AdminWorkshopsPage() {
                 }
               />
 
+              {!editingWorkshop && (
+                <label className="grid gap-2 text-sm font-semibold">
+                  Experience image (optional)
+                  <input type="file" accept="image/png,image/jpeg,image/webp" disabled={saving}
+                    onChange={event => setCreateArtwork(event.target.files?.[0] || null)} />
+                  <span className="text-xs font-normal">PNG, JPG or WebP up to 5 MB. Uploads when you save.</span>
+                </label>
+              )}
               {editingWorkshop && <MediaUploader key={editingWorkshop.id} kind="workshop" recordId={editingWorkshop.id} initialUrl={editingWorkshop.image || ""} onUploaded={() => {loadWorkshops();setMessage("Experience image uploaded and saved.");}} />}
 
               <div className="admin-form-buttons">

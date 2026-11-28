@@ -71,7 +71,8 @@ export default function AdminLayout({ children }) {
   const permissions = Array.isArray(session.permissions) ? session.permissions : [];
   const currentItem = navigation.flatMap(group => group.items).find(item =>
     item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href));
-  const role = String(session.adminRole || session.role || "Team member").replaceAll("_", " ");
+  const roleId = session.adminRole || session.role;
+  const role = roleId === "workshop_coordinator" ? "Experience coordinator" : String(roleId || "Team member").replaceAll("_", " ");
   const email = session.email || "Authorized administrator";
 
   const sidebar = <div className="admin-app-sidebar-inner flex h-full flex-col">

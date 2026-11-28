@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { adminFetch } from "@/services/adminApi";
-import { workshopTitleGroup } from "@/utils/workshopCatalogueFields.mjs";
+import { duplicateTitleKey } from "@/utils/workshopDuplicates.mjs";
 
 async function readResult(response) {
   const data = await response.json();
@@ -20,7 +20,8 @@ export default function WorkshopDuplicates({ workshops, onConsolidated }) {
     const map = new Map();
     for (const workshop of workshops) {
       if (workshop.status !== "active" || workshop.duplicateOf) continue;
-      const key = workshopTitleGroup(workshop);
+      const key = duplicateTitleKey(workshop.title);
+      if (!key) continue;
       const group = map.get(key) || [];
       group.push(workshop);
       map.set(key, group);

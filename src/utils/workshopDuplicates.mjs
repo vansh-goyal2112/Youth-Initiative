@@ -1,6 +1,10 @@
 import { getWorkshopGradeBounds } from "./workshopGrades.mjs";
 import { normalizeWorkshopTags, workshopTitleGroup } from "./workshopCatalogueFields.mjs";
 
+export function duplicateTitleKey(title) {
+  return String(title || "").normalize("NFKC").toLowerCase().replace(/\p{P}/gu, " ").trim().replace(/\s+/g, " ");
+}
+
 const listingFields = [
   "category", "description", "informationUrl", "registrationUrl", "startDate", "endDate",
   "time", "location", "learningMode", "capacity", "minAge", "maxAge", "availabilityStatus",

@@ -38,9 +38,10 @@ export default function XpRedemptionPanel({ student, onRedeemed, onBusyChange, r
     if (submitting.current || (requireReward && (!balanceLoaded || !note.trim()))) return;
     const points = Number(amount);
     if (!Number.isSafeInteger(points) || points <= 0 || points > balance) {
-      setError("Enter a whole number of XP no greater than the student's Current XP.");
+      setError("Enter a whole number of XP no greater than the student's XP available to spend.");
       return;
     }
+    if (!window.confirm(`Redeem ${points} XP for ${student.firstName || "this student"}? This will leave ${balance - points} XP available to spend.`)) return;
     submitting.current = true;
     onBusyChange?.(true);
     setLoading(true); setError(""); setNotice("");
@@ -92,7 +93,7 @@ export default function XpRedemptionPanel({ student, onRedeemed, onBusyChange, r
           <input className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm" maxLength={200} required={requireReward} disabled={loading} placeholder="Open House – hoodie" value={note} onChange={event => {setNote(event.target.value); operationRef.current = null;}}/>
         </label>
         <button type="submit" disabled={loading || balance <= 0 || (requireReward && (!balanceLoaded || !note.trim()))} className="min-h-11 rounded-xl bg-amber-700 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-amber-800 disabled:cursor-not-allowed disabled:opacity-50">
-          {loading ? "Processing redemption…" : "Confirm XP redemption"}
+          {loading ? "Processing redemption…" : "Review XP redemption"}
         </button>
       </form>
       {notice && <p className="mt-3 text-sm font-semibold text-emerald-800" role="status">{notice}</p>}

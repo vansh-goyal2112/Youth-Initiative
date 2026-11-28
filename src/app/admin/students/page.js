@@ -605,9 +605,10 @@ export default function AdminStudentsPage() {
             setSelectedStudent(current => current ? { ...current, ...balances } : null);
             setStudents(current => current.map(item => item.id === selectedStudent.id ? { ...item, ...balances } : item));
           }}
-          onBadgeRemoved={badgeId => {
-            setSelectedStudent(current => current ? { ...current, badges: current.badges.filter(item=>item!==badgeId), badgeCount: Math.max(0,(current.badgeCount||0)-1) } : null);
-            setStudents(current => current.map(item => item.id === selectedStudent.id ? { ...item, badges: item.badges?.filter(b=>b!==badgeId)||[], badgeCount:Math.max(0,(item.badgeCount||0)-1) } : item));
+          onBadgesChanged={(badges, suppressedBadgeIds) => {
+            const updates = { badges, suppressedBadgeIds, badgeCount: badges.length };
+            setSelectedStudent(current => current ? { ...current, ...updates } : null);
+            setStudents(current => current.map(item => item.id === selectedStudent.id ? { ...item, ...updates } : item));
           }}
         />
       )}
@@ -639,7 +640,7 @@ function StudentViewModal({
   student,
   onClose,
   onRedeemed,
-  onBadgeRemoved,
+  onBadgesChanged,
 }) {
   const [profile, setProfile] = useState(null);
   const [profileError, setProfileError] = useState("");
@@ -713,8 +714,8 @@ function StudentViewModal({
             )}
           />
 
-          <ProfileItem label="Total XP" value={student.totalXp ?? 0} />
-          <ProfileItem label="Current XP" value={student.currentXp ?? student.totalXp ?? 0} />
+          <ProfileItem label="Lifetime XP" value={student.totalXp ?? 0} />
+          <ProfileItem label="XP available to spend" value={student.currentXp ?? student.totalXp ?? 0} />
 
           <ProfileItem
             label="Level"
@@ -767,7 +768,7 @@ function StudentViewModal({
 
         <XpRedemptionPanel student={student} onRedeemed={onRedeemed} />
         <XpAdjustmentPanel student={student} onAdjusted={onRedeemed} />
-        <AdminBadgeRemoval student={student} onBadgeRemoved={onBadgeRemoved} />
+        <AdminBadgeRemoval student={student} onBadgesChanged={onBadgesChanged} />
 
         <div className="admin-student-interests">
           <span>
@@ -815,7 +816,7 @@ function formatWorkshopAward(item) {
   return item.status === "completed" ? "Award not confirmed" : "—";
 }
 
-function AdminBadgeRemoval({ student, onBadgeRemoved }) {
+function AdminBadgeRemoval({ student, onBadgesChanged }) {
   const [allowed, setAllowed] = useState(false);
   const [selected, setSelected] = useState("");
   const [reason, setReason] = useState("");
@@ -839,35 +840,38 @@ function AdminBadgeRemoval({ student, onBadgeRemoved }) {
   },[]);
   if (!allowed) return null;
   const badges = Array.isArray(student.badges) ? student.badges : [];
+  const removed = (student.suppressedBadgeIds || []).filter(id => !badges.includes(id));
+  const restoring = removed.includes(selected);
   const known = {"first-step":"First Step","tech-explorer":"Tech Explorer","skill-builder":"Skill Builder","curious-learner":"Curious Learner","workshop-champion":"Experience Champion"};
   async function revoke(event){
     event.preventDefault();
     if (saving || !selected || reason.trim().length<5) return;
     setSaving(true);setError("");setNotice("");
     try{
-      const response=await adminFetch("/api/admin/badges/revoke",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({studentId:student.id,badgeId:selected,reason})});
+      const response=await adminFetch("/api/admin/badges/revoke",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({studentId:student.id,badgeId:selected,reason,action:restoring ? "restore" : "revoke"})});
       const result=await response.json();
       if (!response.ok || !result.success) throw new Error(result.message||"Badge removal failed.");
-      onBadgeRemoved?.(selected);
+      onBadgesChanged?.(result.badges, result.suppressedBadgeIds);
       setNotice(result.message);setSelected("");setReason("");
     }catch(cause){setError(cause.message||"Badge removal failed.");}finally{setSaving(false);}
   }
   return (
-    <section className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4" aria-label="Remove student badges">
+    <section className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4" aria-label="Manage student badges">
       <h3 className="mb-2 flex items-center gap-2 text-sm font-extrabold text-slate-800"><ShieldCheck size={18}/> Badge management</h3>
       <p className="mb-3 text-xs text-slate-600">Authorized removal records a suppression so the same badge is not immediately re-awarded by an automatic rule.</p>
-      {!badges.length ? <p className="text-xs text-slate-500">No badges awarded yet.</p> :
+      {!badges.length && !removed.length ? <p className="text-xs text-slate-500">No badges to manage yet.</p> :
         <form onSubmit={revoke} className="space-y-3">
-          <label className="grid gap-1 text-xs font-bold text-slate-700">Awarded badge
+          <label className="grid gap-1 text-xs font-bold text-slate-700">Student badge
             <select required value={selected} onChange={event=>setSelected(event.target.value)} className="min-h-10 rounded-xl border border-slate-300 bg-white p-2 text-sm">
               <option value="">Choose a badge</option>
               {badges.map(id=><option key={id} value={id}>{customNames[id]||known[id]||id}</option>)}
+              {removed.map(id=><option key={id} value={id}>{customNames[id]||known[id]||id} (removed)</option>)}
             </select>
           </label>
           <label className="grid gap-1 text-xs font-bold text-slate-700">Reason (required)
             <input required minLength={5} maxLength={250} value={reason} onChange={event=>setReason(event.target.value)} className="min-h-10 rounded-xl border border-slate-300 bg-white p-2 text-sm" placeholder="Incorrect badge award"/>
           </label>
-          <button disabled={saving||!selected||reason.trim().length<5} className="min-h-10 rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-extrabold text-rose-800 hover:bg-rose-50 disabled:opacity-50" type="submit">{saving?"Removing…":"Remove badge"}</button>
+          <button disabled={saving||!selected||reason.trim().length<5} className="min-h-10 rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-extrabold text-rose-800 hover:bg-rose-50 disabled:opacity-50" type="submit">{saving ? "Saving…" : restoring ? "Restore badge" : "Remove badge"}</button>
         </form>}
       {notice&&<p className="mt-3 text-xs font-semibold text-emerald-700" role="status">{notice}</p>}
       {error&&<p className="mt-3 text-xs font-semibold text-rose-700" role="alert">{error}</p>}

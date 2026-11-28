@@ -106,7 +106,6 @@ export async function GET(request) {
         grade: student.schoolGrade || null,
         currentXp: student.currentXp ?? student.totalXp ?? 0,
         xpCorrectionDebt: student.xpCorrectionDebt ?? 0,
-        activeQuestId: student.activeQuestId || null,
       },
       registrations: registrations.map((item) => ({
         workshopId: item.workshopId,

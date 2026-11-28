@@ -11,6 +11,7 @@ const ACTION_LABELS = {
   "badge.update": "Updated badge",
   "badge.archive": "Archived badge",
   "badge.reactivate": "Reactivated badge",
+  "badge.restore": "Restore a student badge",
   "badge.revoke": "Removed a student badge",
   "badges.manage": "Manage badges",
   "completion.approve": "Approved experience completion",
@@ -79,6 +80,7 @@ const PENDING_ACTION_LABELS = {
   "badge.update": "Update badge",
   "badge.archive": "Archive badge",
   "badge.reactivate": "Reactivate badge",
+  "badge.restore": "Restore a student badge",
   "badge.revoke": "Remove a student badge",
   "xp.grant": "Grant XP",
 };

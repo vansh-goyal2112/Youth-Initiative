@@ -49,7 +49,7 @@ export default function JourneyPage() {
 
       const discovery = (async () => {
         const requests = await Promise.allSettled([
-          studentFetch("/api/pathways/recommendations"),
+          studentFetch("/api/pathways/recommendations", { cache: "no-store" }),
           studentFetch("/api/workshops", { cache: "no-store" }),
           studentFetch("/api/registrations", { cache: "no-store" }),
         ]);
@@ -265,11 +265,16 @@ export default function JourneyPage() {
                   className="dashboard-recommendation-card" key={workshop.id}>
                   <div className="dashboard-recommendation-image">
                     <WorkshopArtwork workshop={workshop} sizes="(max-width: 700px) 100vw, 350px" />
-                    {workshop.recommendationScore > 0 && <span><Sparkles size={12} /> MATCHED TO YOU</span>}
+                    {workshop.matchedInterests?.length > 0 && <span><Sparkles size={12} /> MATCHED TO YOU</span>}
                   </div>
                   <div className="dashboard-recommendation-content">
                     <small>{workshop.category || workshop.programArea || "SAIT Youth"}</small>
                     <h3>{workshop.title}</h3>
+                    {workshop.recommendationReasons?.length > 0 && (
+                      <ul className="my-2 list-disc space-y-1 pl-4 text-sm">
+                        {workshop.recommendationReasons.map(reason => <li key={reason}>{reason}</li>)}
+                      </ul>
+                    )}
                     <div><span>Explore experience</span><ChevronRight size={17} /></div>
                   </div>
                 </Link>

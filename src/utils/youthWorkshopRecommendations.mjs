@@ -11,7 +11,7 @@ export function recommendYouthWorkshops({workshops=[],registrations=[],student={
   const mode=String(student.learningMode||"").toLowerCase();
   const areas=new Set(history.map(w=>String(w.category||"").toLowerCase()).filter(Boolean));
   const now=Date.now();
-  return workshops.filter(w=>{
+  const ranked = workshops.filter(w=>{
     if(w.status!=="active"||isRegistrationClosed(w)||joined.has(w.id)||!matchesStudentGrade(w,student.schoolGrade))return false;
     if(w.endDate && new Date(w.endDate+"T23:59:59").getTime()<now)return false;
     return true;
@@ -28,10 +28,19 @@ export function recommendYouthWorkshops({workshops=[],registrations=[],student={
     const days=w.startDate?Math.ceil((new Date(w.startDate+"T12:00:00").getTime()-now)/86400000):null;
     const upcoming=days!==null&&days>=0&&days<=14;
     const score=matched.length*35+(categoryMatch?25:0)+(modeMatch?15:0)+(upcoming?10:0);
-    const reasons=[...matched.slice(0,2).map(i=>"Matches your interest: "+i)];
+    const reasons = matched.map(interest => "Matches your interest: " + interest);
     if(categoryMatch)reasons.push("Builds on experiences you've completed");
     if (modeMatch && mode === "online") reasons.push("Offers online learning.");
     if(upcoming)reasons.push("Starting soon");
-    return {...w,matchedInterests:matched,recommendationScore:score,recommendationReasons:reasons};
-  }).sort((a,b)=>b.recommendationScore-a.recommendationScore||String(a.title).localeCompare(String(b.title))).slice(0,limit);
+    return {...w,matchedInterests:matched,recommendationScore:score,recommendationReasons:reasons.slice(0, 3)};
+  }).sort((a,b)=>b.recommendationScore-a.recommendationScore||String(a.title).localeCompare(String(b.title)));
+  const selected = [];
+  const covered = new Set();
+  for (const candidate of ranked) {
+    if (selected.length >= limit) break;
+    if (!candidate.matchedInterests.some(interest => !covered.has(interest))) continue;
+    selected.push(candidate);
+    candidate.matchedInterests.forEach(interest => covered.add(interest));
+  }
+  return [...selected, ...ranked.filter(candidate => !selected.includes(candidate))].slice(0, limit);
 }
