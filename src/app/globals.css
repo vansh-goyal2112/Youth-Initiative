@@ -10723,3 +10723,13 @@ button:last-child {
 /* Optional admin-managed reward artwork, hidden until an image is configured. */
 .reward-custom-artwork {height:165px;max-width:580px;border-radius:18px;background-position:center;background-size:cover;background-repeat:no-repeat;margin:0 auto 20px;border:1px solid #e9e2ed;}
 @media(max-width:600px){.reward-custom-artwork{height:120px;border-radius:13px;}}
+
+
+/* Keep headings legible even where page styles used display-tight tracking. */
+body {
+  font-synthesis-weight: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  letter-spacing: normal !important;
+}

@@ -26,55 +26,65 @@ import {
 
 const heroSlides = [
   {
-    image: "/images/landing/youth-coding.png",
+    image: "/images/landing/sait-digital-youth.webp",
+    alt: "Students at computers in a technology lab",
     category: "Digital Youth",
     title: "Build, create and explore technology",
     description:
       "Discover coding, robotics, artificial intelligence and emerging technology.",
   },
   {
-    image: "/images/landing/youth-trades.png",
+    image: "/images/landing/sait-skilled-trades.webp",
+    alt: "Two people wearing protective gear work on a piece of metal",
     category: "Skilled Trades",
     title: "Turn curiosity into practical skills",
     description:
-      "Experience hands-on learning in real experience and lab environments.",
+      "Try hands-on learning in workshops and labs.",
   },
   {
-    image: "/images/landing/youth-campus.png",
+    image: "/images/landing/sait-future-pathways.webp",
+    alt: "SAIT campus and Heritage Hall",
     category: "Future Pathways",
     title: "Discover where your skills can take you",
     description:
-      "Connect experience experiences with future education and career pathways.",
+      "Connect what you learn with future education and career options.",
+  },
+  {
+    image: "/images/landing/sait-hands-on-learning.webp",
+    alt: "Student in safety glasses using a tool on an engine",
+    category: "Hands-on Learning",
+    title: "Learn by doing",
+    description: "Explore practical skills through hands-on SAIT experiences.",
   },
 ];
 
 const opportunities = [
   {
     icon: Code2,
-    title: "Coding and Technology",
+    title: "Technology and Business",
     description:
-      "Develop digital skills through coding, robotics and technology experiences.",
+      "Explore coding, AI, cybersecurity and digital media, and discover how businesses are started and led.",
     className: "opportunity-blue",
   },
   {
     icon: Hammer,
-    title: "Trades and Construction",
+    title: "Construction and Manufacturing",
     description:
-      "Explore hands-on activities and discover skilled-trades pathways.",
+      "Design, build, weld and automate the places and products we use every day.",
     className: "opportunity-red",
   },
   {
     icon: Sparkles,
-    title: "Design and Creativity",
+    title: "Energy and Transportation",
     description:
-      "Turn ideas into projects through design, media and creative experiences.",
+      "Discover how we power our communities and keep vehicles, aircraft and equipment moving.",
     className: "opportunity-purple",
   },
   {
     icon: Users,
-    title: "Business and Leadership",
+    title: "Health, Hospitality and Tourism",
     description:
-      "Build teamwork, communication and future leadership skills.",
+      "Explore careers that care for people, keep communities safe and create great guest experiences.",
     className: "opportunity-gold",
   },
 ];
@@ -213,11 +223,11 @@ export default function HomePage() {
                 >
                   <Image
                     src={slide.image}
-                    alt={slide.title}
+                    alt={slide.alt}
                     fill
                     sizes="(max-width: 900px) 100vw, 48vw"
                     className="hero-slide-image"
-                    priority={index === 0}
+                    preload={index === 0}
                   />
 
                   <div className="hero-image-overlay" />
@@ -331,8 +341,8 @@ export default function HomePage() {
             <span>Explore your interests</span>
             <h2>There is more than one way to build your future</h2>
             <p>
-              Discover experiences across technology, trades, creativity,
-              leadership and other skill areas.
+              Discover experiences across all eight SAIT schools, from technology and
+              trades to health, business and hospitality.
             </p>
           </div>
 
@@ -370,7 +380,7 @@ export default function HomePage() {
         <div className="site-container journey-layout">
           <div className="journey-image-area">
             <Image
-              src="/images/landing/youth-campus.png"
+              src="/images/landing/sait-future-pathways.webp"
               alt="Youth exploring learning opportunities"
               fill
               sizes="(max-width: 900px) 100vw, 45vw"
