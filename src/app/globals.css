@@ -1955,7 +1955,7 @@ img {
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background-image: url("/images/landing/youth-coding.png");
+  background-image: url("/images/landing/sait-digital-youth.webp");
   background-position: center;
   background-size: cover;
 }
@@ -2315,7 +2315,7 @@ img {
   min-height: 100vh;
   overflow: hidden;
   background-image:
-    url("/images/landing/youth-campus.png");
+    url("/images/landing/sait-future-pathways.webp");
   background-position: center;
   background-size: cover;
 }
