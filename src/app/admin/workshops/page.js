@@ -27,9 +27,10 @@ import WorkshopDuplicates from "@/components/admin/WorkshopDuplicates";
 import WorkshopSessionsPanel from "@/components/admin/WorkshopSessionsPanel";
 import MediaUploader from "@/components/admin/MediaUploader";
 import { getWorkshopGradeBounds } from "@/utils/workshopGrades.mjs";
-import { normalizeWorkshopOption, normalizeWorkshopTags, workshopCategories, workshopInterests, workshopProgramAreas } from "@/utils/workshopCatalogueFields.mjs";
+import { normalizeWorkshopOption, normalizeWorkshopTags, workshopInterests, workshopProgramAreas } from "@/utils/workshopCatalogueFields.mjs";
 
 import { experienceSchools } from "@/utils/schoolInterests.mjs";
+import { experienceCategories, experienceCategory } from "@/utils/experienceCategories.mjs";
 
 const gradeOptions = Array.from({ length: 13 }, (_, grade) => grade);
 
@@ -37,7 +38,7 @@ function workshopFormFields(workshop) {
   const bounds = getWorkshopGradeBounds(workshop);
   return {
     programArea: normalizeWorkshopOption(workshop.programArea, workshopProgramAreas),
-    category: normalizeWorkshopOption(workshop.category, workshopCategories) || "General",
+    category: experienceCategory(workshop),
     minGrade: bounds?.minGrade ?? "",
     maxGrade: bounds?.maxGrade ?? "",
     interestTags: normalizeWorkshopTags(workshop.interestTags),
@@ -78,7 +79,7 @@ function excelDate(value) {
 const emptyWorkshop = {
   title: "",
   programArea: "",
-  category: "General",
+  category: "Explore SAIT",
   minGrade: "",
   maxGrade: "",
   interestTags: [],
@@ -908,8 +909,7 @@ export default function AdminWorkshopsPage() {
                     normalizeWorkshopOption(workshop.programArea, workshopProgramAreas)).filter(Boolean)])]}
                   onChange={handleInputChange} />
                 <WorkshopSelect label="Category" name="category" value={formData.category}
-                  options={[...new Set([...workshopCategories, ...workshops.map(workshop =>
-                    normalizeWorkshopOption(workshop.category, workshopCategories)).filter(Boolean)])]}
+                  options={experienceCategories}
                   onChange={handleInputChange} />
               </div>
               <div className="admin-form-two-columns">
