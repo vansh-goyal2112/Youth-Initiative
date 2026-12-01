@@ -9,7 +9,7 @@ import {
   ImagePlus, LayoutDashboard, LogOut, ShieldCheck,
   FileText, ClipboardList, KeyRound, Menu, X, ChevronRight, PanelLeftClose, BarChart3,
 } from "lucide-react";
-import { auth } from "@/services/firebase";
+import { adminAuth as auth } from "@/services/firebase";
 import AdminGuard from "@/components/admin/AdminGuard";
 import AdminHelp from "@/components/admin/AdminHelp";
 import { adminWorkspaces } from "@/components/admin/adminWorkspaces";

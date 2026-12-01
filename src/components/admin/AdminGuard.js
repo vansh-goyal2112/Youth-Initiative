@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 import {
-  auth,
+  adminAuth as auth,
 } from "@/services/firebase";
 
 import {

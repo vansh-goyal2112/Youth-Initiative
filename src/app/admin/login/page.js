@@ -32,7 +32,7 @@ import {
 } from "firebase/auth";
 
 import {
-  auth,
+  adminAuth as auth,
 } from "@/services/firebase";
 
 import {

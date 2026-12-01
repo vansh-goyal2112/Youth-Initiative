@@ -42,11 +42,16 @@ const firebaseConfig = {
 };
 
 const app =
-  getApps().length > 0
+  getApps().some(candidate => candidate.name === "[DEFAULT]")
     ? getApp()
     : initializeApp(
         firebaseConfig
       );
+
+// Separate Firebase Auth persistence keys let both portals stay signed in.
+const adminAppName = "youth-initiative-admin";
+const adminApp = getApps().find(candidate => candidate.name === adminAppName) ||
+  initializeApp(firebaseConfig, adminAppName);
 
 let appCheck = null;
 
@@ -105,6 +110,13 @@ if (
         );
     }
 
+    if (!globalThis.__youthInitiativeAdminAppCheck) {
+      globalThis.__youthInitiativeAdminAppCheck = initializeAppCheck(adminApp, {
+        provider: new ReCaptchaEnterpriseProvider(siteKey),
+        isTokenAutoRefreshEnabled: true,
+      });
+    }
+
     appCheck =
       globalThis
         .__youthInitiativeAppCheck;
@@ -121,7 +133,10 @@ if (
 const auth =
   getAuth(app);
 
+const adminAuth = getAuth(adminApp);
+
 export {
+  adminAuth,
   app,
   appCheck,
   auth,

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { BookOpen } from "lucide-react";
+import { findWorkshopImageByTitle } from "@/utils/workshopImageAssignment.mjs";
 import { getWorkshopImage } from "@/utils/getWorkshopImage";
 import { artworkIdFromPath } from "@/utils/mediaArtwork.mjs";
 import styles from "./WorkshopArtwork.module.css";
@@ -36,12 +37,15 @@ export default function WorkshopArtwork({
   priority = false,
   className,
 }) {
-  const [failedSrc, setFailedSrc] = useState(null);
-  const source = imageSource(getWorkshopImage(workshop));
+  const [failedSources, setFailedSources] = useState([]);
+  const assigned = imageSource(getWorkshopImage(workshop));
+  const curatedPhoto = assigned && imageSource(findWorkshopImageByTitle(workshop?.title)?.url);
+  const source = [assigned, curatedPhoto].find(candidate => candidate && !failedSources.includes(candidate.src));
 
-  if (source && failedSrc !== source.src) {
+  if (source) {
     return (
       <Image
+        key={source.src}
         src={source.src}
         alt={workshop?.title || "Youth experience"}
         fill
@@ -49,7 +53,7 @@ export default function WorkshopArtwork({
         priority={priority}
         unoptimized={source.unoptimized}
         className={className}
-        onError={() => setFailedSrc(source.src)}
+        onError={() => setFailedSources(previous => [...previous, source.src])}
       />
     );
   }

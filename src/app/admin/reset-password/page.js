@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Eye, EyeOff, KeyRound, LoaderCircle, LockKeyhole, ShieldCheck } from "lucide-react";
 import { confirmPasswordReset, signOut, verifyPasswordResetCode } from "firebase/auth";
-import { auth } from "@/services/firebase";
+import { adminAuth as auth } from "@/services/firebase";
 import { isValidAdminRecoveryPassword } from "@/services/adminPasswordRecovery.mjs";
 
 export default function AdminResetPasswordPage() {
