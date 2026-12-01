@@ -62,3 +62,14 @@ test("student views show the placeholder for new workshops and keep their saved 
   assert.equal(getWorkshopImage({title:"Art of The Possible: Coding",imageStatus:"needs_image"}),null);
   assert.equal(getWorkshopImage({title:"Art of The Possible: Coding"}),"/images/workshops/03_art-of-the-possible-coding.jpg");
 });
+
+
+test("known experiences prefer the curated photo while preserving staff artwork", async () => {
+  const { getWorkshopImage } = await import("../src/utils/getWorkshopImage.js");
+  const title = "Launch Workshops";
+  const image = "/images/categories/explore-sait.svg";
+  const upload = "/api/media/artwork/ab2b1ae0-fc1c-4162-a479-00b8730b8425";
+  assert.equal(getWorkshopImage({ title, image }), "/images/workshops/33_launch-workshops.jpg");
+  assert.equal(getWorkshopImage({ title, image, imageStatus: "custom" }), image);
+  assert.equal(getWorkshopImage({ title, image: upload }), upload);
+});
