@@ -22,6 +22,7 @@ export default function JourneyPage() {
   const { user, student, loading: authLoading } = useAuth();
   const [gameData, setGameData] = useState(null);
   const [pathways, setPathways] = useState([]);
+  const [pathwaysStatus, setPathwaysStatus] = useState("loading");
   const [workshops, setWorkshops] = useState([]);
   const [registrations, setRegistrations] = useState([]);
   const [catalogueStatus, setCatalogueStatus] = useState("loading");
@@ -37,6 +38,7 @@ export default function JourneyPage() {
     async function loadGameProgress() {
       setLoading(true);
       setCatalogueStatus("loading");
+      setPathwaysStatus("loading");
       setErrorMessage("");
 
       // XP progress is the critical data. Discovery panels load independently
@@ -64,7 +66,12 @@ export default function JourneyPage() {
         if (cancelled) return;
         setCatalogueStatus(Array.isArray(workshopData?.workshops) && Array.isArray(registrationData?.registrations)
           ? "ready" : "unavailable");
-        if (Array.isArray(pathwayData?.recommendations)) setPathways(pathwayData.recommendations);
+        if (Array.isArray(pathwayData?.recommendations)) {
+          setPathways(pathwayData.recommendations);
+          setPathwaysStatus("ready");
+        } else {
+          setPathwaysStatus("unavailable");
+        }
         if (Array.isArray(workshopData?.workshops)) setWorkshops(workshopData.workshops);
         if (Array.isArray(registrationData?.registrations)) setRegistrations(registrationData.registrations);
       })();
@@ -299,9 +306,13 @@ export default function JourneyPage() {
             </div>
             <p>Explore SAIT programs that connect to what you enjoy learning.</p>
           </div>
-          {pathways.length > 0 ? (
+          {pathwaysStatus === "loading" ? (
+            <p role="status">Finding your SAIT pathways…</p>
+          ) : pathwaysStatus === "unavailable" ? (
+            <p role="status">SAIT pathways could not be loaded. Refresh to try again.</p>
+          ) : pathways.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-3">
-              {pathways.slice(0, 3).map(rec => (
+              {pathways.slice(0, 6).map(rec => (
                 <article key={rec.program.id}
                   className="bg-white/80 backdrop-blur-md rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
                   <div>
@@ -331,7 +342,7 @@ export default function JourneyPage() {
             <div className="game-empty-card">
               <GraduationCap size={36} />
               <h3>Your future pathways are growing</h3>
-              <p>Complete experiences to help discover SAIT programs aligned with your interests.</p>
+              <p>Add interests in your profile or complete an experience to help us find SAIT programs for you.</p>
             </div>
           )}
         </section>

@@ -628,7 +628,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-3">
-              {pathwayRecommendations.slice(0, 3).map((rec) => (
+              {pathwayRecommendations.slice(0, 6).map((rec) => (
                 <div
                   key={rec.program.id}
                   className="bg-white/80 backdrop-blur-md rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow"

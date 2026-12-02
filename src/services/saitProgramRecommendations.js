@@ -112,6 +112,7 @@ function getRecommendationReasons(
   const titleSchools = inferSchoolInterests(program.title);
   const schools = titleSchools.length ? titleSchools : inferSchoolInterests(program.description);
   const schoolMatches = schools.filter(school => interests.includes(school.toLowerCase()));
+  const matchedSchoolInterests = schoolMatches.map(school => school.toLowerCase());
   const categoryInterestMatch = schoolMatches.length > 0 || interests.some(interest =>
     !schoolInterestIds.includes(interest) && SAIT_INTEREST_PATHWAY_MAPPINGS[interest]?.category === programCategory
   );
@@ -227,6 +228,7 @@ function getRecommendationReasons(
   return {
     score: Math.min(100, Math.round(score)),
     directInterestCount: subjectMatches.length,
+    matchedSchoolInterests,
     hasInterestMatch: categoryInterestMatch || subjectMatches.length > 0,
     reasons,
     matchedWorkshopIds: [...matchedWorkshopIds],
@@ -283,7 +285,7 @@ export function recommendSaitPrograms(
 
   if (schoolGradeNumber(student.schoolGrade) === null) return [];
 
-  return programs
+  const ranked = programs
     .filter((program) => {
       assertValidSaitProgram(program);
       // Future pathways without a published school-grade limit remain informational.
@@ -292,7 +294,7 @@ export function recommendSaitPrograms(
         (!getWorkshopGradeBounds(program) || matchesStudentGrade(program, student.schoolGrade));
     })
     .map((program) => {
-      const { score, directInterestCount, hasInterestMatch, reasons, matchedWorkshopIds } = getRecommendationReasons(
+      const { score, directInterestCount, hasInterestMatch, matchedSchoolInterests, reasons, matchedWorkshopIds } = getRecommendationReasons(
         program,
         student,
         interests,
@@ -310,6 +312,7 @@ export function recommendSaitPrograms(
         matchLabel: directInterestCount > 0 || matchedWorkshopIds.length > 0 ? "Strong match" : "Good match",
         directInterestCount,
         hasInterestMatch,
+        matchedSchoolInterests,
         reasons,
         matchedWorkshopIds,
       };
@@ -322,7 +325,28 @@ export function recommendSaitPrograms(
         second.directInterestCount - first.directInterestCount ||
         second.score - first.score ||
         first.program.title.localeCompare(second.program.title)
-    )
-    .slice(0, limit)
-    .map(({ directInterestCount: _directInterestCount, hasInterestMatch: _hasInterestMatch, ...recommendation }) => recommendation);
+    );
+
+  const selected = new Set();
+  const covered = new Set();
+  if (interests.filter(interest => schoolInterestIds.includes(interest)).length > 1) {
+    // Give another saved area a chance before repeating an area already shown.
+    for (const recommendation of ranked) {
+      if (selected.size === limit) break;
+      if (!recommendation.matchedSchoolInterests.some(interest => !covered.has(interest))) continue;
+      selected.add(recommendation);
+      recommendation.matchedSchoolInterests.forEach(interest => covered.add(interest));
+    }
+  }
+  for (const recommendation of ranked) {
+    if (selected.size === limit) break;
+    selected.add(recommendation);
+  }
+
+  return [...selected].map(({
+    directInterestCount: _directInterestCount,
+    hasInterestMatch: _hasInterestMatch,
+    matchedSchoolInterests: _matchedSchoolInterests,
+    ...recommendation
+  }) => recommendation);
 }

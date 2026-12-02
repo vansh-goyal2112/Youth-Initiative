@@ -93,3 +93,31 @@ test("shows six eligible interest matches ahead of unrelated recommendations", (
   assert.ok(results.some(item => item.id === "medical"));
   assert.ok(results.every(item => item.matchedInterests.length > 0));
 });
+
+test("visible future pathways cover saved interests before repeating an area", () => {
+  const student = {
+    schoolGrade: "9",
+    interests: ["Hospitality", "Business", "Health", "Manufacturing", "Construction"],
+    learningMode: "both",
+  };
+  const programs = [
+    "Medical Sonography", "Medical Terminology", "Pharmacy Assistant",
+    "Dental Assisting", "Health Studies", "Medical Laboratory Technology",
+    "Hotel Management", "Accounting", "Welding", "Carpentry",
+    "Software Development", "Integrated Artificial Intelligence",
+  ].map((title, index) => normalizeSaitProgram({
+    title, description: title,
+    informationUrl: `https://www.sait.ca/programs-and-courses/test-${index}`,
+  }));
+  const completedWorkshops = [
+    { id: "medical", title: "Medical Sonography", interestTags: ["Health"] },
+    { id: "coding", title: "Coding and Artificial Intelligence" },
+  ];
+  const results = recommendSaitPrograms({ student, programs, completedWorkshops });
+  const visibleTitles = results.slice(0, 6).map(item => item.program.title);
+  for (const title of ["Hotel Management", "Accounting", "Welding", "Carpentry"]) {
+    assert.ok(visibleTitles.includes(title), `${title} should be visible`);
+  }
+  assert.ok(!visibleTitles.includes("Software Development"));
+  assert.ok(!visibleTitles.includes("Integrated Artificial Intelligence"));
+});
